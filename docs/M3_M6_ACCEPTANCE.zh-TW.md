@@ -91,3 +91,7 @@ python3 scripts/acceptance.py --output "$HOME/crl-acceptance-new"
 ## 2026-11-19：新 WSL 驗收受阻
 
 新 Ubuntu 完成冷快取映像準備及 README 成功／缺附件流程。完整矩陣續跑遇服務就緒逾時，新 Debian 則在映像準備遇 PyPI 下載逾時。實測兩個新發行版與主 Ubuntu 共用網路 namespace，三個 Docker bridge subnet 重疊，依計畫停止後續故障注入。最後本工具 Docker 資源零殘留。完整結果與隔離決定見[乾淨環境紀錄](CLEAN_ENVIRONMENT.zh-TW.md)。這輪尚未完成跨發行版、整個環境中斷及 100 次穩定性驗收。
+
+## 2026-12-04：獨立 QEMU 客體的乾淨環境驗收
+
+在兩個獨立 QEMU 客體（Ubuntu 24.04.5、Debian 13.8，冷映像快取）完成 README 流程與完整入口 13 個套件。Debian 發現並修正 `docker cp --archive` 在 Docker 26 的相容性缺陷（commit `a676db8`，附真實容器回歸測試）；Debian 另有一次無法確診的清理逾時，以保留證據加 `--resume` 續跑通過，不算首次全綠。Ubuntu 在修正後重跑通過。細節與限制見[乾淨環境紀錄](CLEAN_ENVIRONMENT.zh-TW.md)。整個環境中斷、100 次穩定性與工具對照尚未執行。

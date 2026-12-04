@@ -57,3 +57,30 @@ Debian 的 Docker 26.1.5／BuildKit 成功建立文件映像後，庫存模板�
 ### 後續 VM 設定與中斷
 
 Ubuntu 首次單核心備份成功，但 doctor 依既有條件要求至少 2 CPUs／2 GiB，預檢未通過。改為雙核心、IO-APIC 與 HPET 啟用後，預檢及 README 完整還原、缺附件流程符合預期。隨後 M2 執行期間出現 timer／RCU stall，客體紀錄包含數萬秒 soft lockup，套件因程序逾時失敗；已保留原始紀錄，未視為完整驗收通過。恢復時改用 Hyper-V paravirtualization 並回收中斷資源，後續結果待驗證。
+
+## 2026-12-04：獨立 QEMU 客體的完整驗收（步驟 2–3 結果）
+
+VirtualBox 客體在這台 Windows 主機上無法穩定運作（timer／RCU stall），之後改用 QEMU 9 搭配 WHPX 加速建立兩個獨立客體：各 2 vCPU、6 GiB、32 GiB qcow2、virtio 網卡、NAT，SSH 只經主機 loopback。核心各自獨立，不與主 Ubuntu 或其他 WSL 發行版共用網路 namespace，先前的共用網路阻礙因此解除。映像沿用上節的官方來源與校驗。這仍是同一台實體機上的客體，不是另一台機器，也不是另一位使用者。QEMU 工具解壓在 `C:\Andy\vms\crl-tools`，沒有修改 Windows 安全或 Hyper-V 設定。
+
+| 客體 | 版本 | 結果 |
+|---|---|---|
+| Ubuntu 24.04.5（核心 6.8.0-147） | Go 1.22.2、Docker 29.1.3／API 1.52、Compose 2.40.3、Python 3.12.3、glibc 2.39 | 冷映像快取（初始 image 數為零）。在 `0ec43d4` 完整入口 13 個套件首次全部 exit 0。 |
+| Debian 13.8（核心 6.12.118） | Go 1.24.4、Docker 26.1.5、Compose 2.26.1、Python 3.13.5、glibc 2.41 | 冷映像快取。在 `0ec43d4` 的成功還原失敗，修正後在 `a676db8` 完整入口 13 個套件通過，含一次續跑（見下）。 |
+
+### Debian 發現的工具缺陷與修正
+
+README 的完整還原在 `restoring` 階段失敗，報告為 inconclusive、cleanup complete。診斷輸出原本被刻意遮蔽；以相同旗標（唯讀 rootfs、`cap_drop ALL`、具名 volume）手動重現，得到 `getent unable to find entry "10001:10001" in passwd database`：Docker 26 的 `docker cp --archive` 會用容器的 passwd 解析 tar 的 uid／gid，查不到就拒絕；Docker 29 不會。備份文件已聲明原始 owner／ACL 不保留，因此還原改為不用 `--archive`，檔案以容器使用者（應用程式使用者 10001）寫入，手動確認內容與擁有者正確。修正 commit：`a676db8`。新增 `tests/integration/archive_copy.py`：以真實容器、與執行器相同的強化旗標，還原 owner 為不存在 uid 的 tar，核對檔案雜湊與應用程式身分，並檢查原始碼不再使用 `--archive`；Debian 與 Ubuntu 均通過。
+
+### Debian 的清理逾時（原因未確定）
+
+在 `a676db8` 的首次完整入口，前 10 個套件通過，`browser_failure` 的 ABRT 案例清理失敗：`cleaning` 階段六次 docker 呼叫全部 context deadline exceeded，postgres 容器沒有被移除。Docker 日誌有 `Container failed to exit within 10s of kill`，同時客體 iowait 偏高。事後手動 `docker kill` 對同一容器（已核對 run ID 標籤）立即生效，所以 daemon 之後恢復正常。這與 VM 磁碟或 daemon 暫時停滯相容，但沒有取得足以確診的證據，不宣稱已修復或唯一原因，也沒有調整逾時。依 run ID 以 `crl recover -attempt` 清除殘留，確認零殘留後以 `--resume` 續跑，失敗目錄與 `suite-failure.json` 保留；該套件與其後兩個套件續跑通過。因此 Debian 的結果是「一次失敗加續跑通過」，不是首次全綠。此事件顯示清理逾時（60 秒）在慢速客體上可能不足，尚需更多觀察。
+
+### Ubuntu 在修正後重跑
+
+工具程式碼因上述修正改變，Ubuntu 在 `a676db8` 重跑 Go build、vet、race、Python 單元、`archive_copy.py` 與完整入口 13 個套件，全部通過，結束時本工具標籤的容器、網路、volume 皆為零。這次不是冷映像（快取已建立）。
+
+### 其他觀察與限制
+
+- Ubuntu 客體在第二次開機時，PID 1 systemd 發生 segfault 並 kernel panic（序列埠紀錄保留），強制關閉該 QEMU 程序後重新開機即恢復，磁碟內的驗收證據完整。WHPX 上的客體穩定性仍有疑慮，這會影響後續長時間測試的可信度。
+- 客體時鐘下的套件耗時在兩次 Ubuntu 執行間差異很大（例如 m2 約 14 秒對 29 秒），不可當作效能或 RTO 數字。
+- 原始證據（維護者保留，未發布）：客體內 `/root/crl-clean-walkthrough-{ubuntu,debian}`、`/root/crl-acceptance-clean-{ubuntu,debian}`、`/root/crl-acceptance-clean-ubuntu-a676db8`，以及主機 `~/crl-vm-evidence-20261204`。

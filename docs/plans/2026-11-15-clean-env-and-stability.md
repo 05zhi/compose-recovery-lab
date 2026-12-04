@@ -193,6 +193,7 @@ M1–M5 已驗收，M6 的工程部分也已通過。`docs/M3_M6_ACCEPTANCE.zh-T
 - 2026-11-25 VM 接續：修正客體開機相容性後，Ubuntu 與 Debian 的 SSH／cloud-init 均已就緒。實際採 1 vCPU／6 GiB／32 GiB 動態磁碟及 virtio 網卡，兩者核心已核對。Ubuntu 的 IO-APIC timer panic 與 Debian 原模擬網卡無介面均保留原始紀錄。正在安裝驗收工具，詳見[獨立 VM 紀錄](../CLEAN_ENVIRONMENT.zh-TW.md#2026-11-25獨立-vm-接續)。
 - VM 程式相容性修正：已確認 Debian BuildKit 無法把裸 image ID 當作 FROM 的本機來源；映像準備改用完整 hash 的本機標籤。新增真實雙模板建置與無網路容器來源驗證，Debian BuildKit 與 Ubuntu 傳統 builder 均通過。原始失敗與回歸證據保留。Ubuntu 首次單核心 doctor 失敗、雙核心後 README 兩個流程符合預期，但 M2 期間遇 VM timer／RCU stall，已回收中斷資源；完整驗收仍待續跑。
 
+- 2026-12-04 Claude 接手（Codex 已結束）：VirtualBox 客體改為 QEMU/WHPX 獨立客體，無共用網路。步驟 2–3 完成：Ubuntu 在 `0ec43d4` 首次全綠；Debian 發現 Docker 26 `docker cp --archive` 缺陷，修於 `a676db8`；Debian 另有一次無法確診的清理逾時，續跑通過；Ubuntu 在 `a676db8` 重跑通過。細節見乾淨環境紀錄。步驟 4–7 尚未執行。
 - 執行者／日期：Codex，2026-11-15 執行基準，2026-11-17 核對證據。
 - 步驟 0：確認兩份搬遷差異都只更新共用規則路徑。Go build、race、vet、Python 9 項通過；完整文件還原 passed，缺附件還原 failed。四次備份／還原均清理完整，依 attempt 標籤核對零殘留。證據為既有 Ubuntu 的 `~/crl-relocation-baseline-20261115`，原始產物未發布。
 - 偏離計畫之處：使用者提供的 `questions` 路徑沒有該檔，依同名且內容一致的本專案計畫接續。基準使用合成備份、獨立工作目錄及既有映像。
