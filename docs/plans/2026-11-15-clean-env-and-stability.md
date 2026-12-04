@@ -206,3 +206,4 @@ M1–M5 已驗收，M6 的工程部分也已通過。`docs/M3_M6_ACCEPTANCE.zh-T
 - 偏離補充：執行者為縮短等待，先並行 Debian 準備及主 Ubuntu soak；發現共用網路後停止。本輪 soak 兩次完整流程通過，第三次只完成備份，尚未完成 100 次。停止後三個 daemon 的本工具標籤資源均為零。
 - 證據位置（私有）：兩個新發行版各自的 `~/crl-clean-walkthrough-ubuntu`、`~/crl-clean-walkthrough-debian`，乾淨 Ubuntu 的 `~/crl-acceptance-clean-ubuntu`，主 Ubuntu 的 `~/crl-soak-20261119`。三份腳本草稿保留於 repo 忽略的 `tmp/`，只有 Python 語法檢查，尚未發布為可用驗收腳本。
 - 未完成或未驗證：步驟 2–3 的完整驗收，步驟 4–7；未執行 WSL terminate 故障矩陣或工具對照。
+- 2026-12-05 步驟 5：Debian QEMU 客體 100 輪備份＋完整還原，99 輪通過、第 81 輪備份失敗（seeding 的 docker exec，原因未確定，不屬 browser incident），11 個檢查點零殘留。見 `docs/STABILITY.zh-TW.md`。步驟 6–7 尚未執行。
