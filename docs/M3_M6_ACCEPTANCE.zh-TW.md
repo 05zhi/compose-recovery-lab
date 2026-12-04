@@ -95,3 +95,7 @@ python3 scripts/acceptance.py --output "$HOME/crl-acceptance-new"
 ## 2026-12-04：獨立 QEMU 客體的乾淨環境驗收
 
 在兩個獨立 QEMU 客體（Ubuntu 24.04.5、Debian 13.8，冷映像快取）完成 README 流程與完整入口 13 個套件。Debian 發現並修正 `docker cp --archive` 在 Docker 26 的相容性缺陷（commit `a676db8`，附真實容器回歸測試）；Debian 另有一次無法確診的清理逾時，以保留證據加 `--resume` 續跑通過，不算首次全綠。Ubuntu 在修正後重跑通過。細節與限制見[乾淨環境紀錄](CLEAN_ENVIRONMENT.zh-TW.md)。整個環境中斷、100 次穩定性與工具對照尚未執行。
+
+## 2026-12-04：整個環境強制終止
+
+在 Debian 13 的 QEMU 客體執行 6 階段 × 2 模板 × 2 次共 24 個情境，主機直接結束 QEMU 程序後重啟並 recover，24 個全部通過，被中斷 attempt 皆為 inconclusive，結束時零殘留。這不是實體斷電，也不涵蓋檔案系統損毀；Ubuntu 客體因無關的 PID 1 崩潰改未測。細節與限制見[整個環境強制終止驗收](HOST_CRASH.zh-TW.md)。
