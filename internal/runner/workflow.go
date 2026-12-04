@@ -506,7 +506,10 @@ func runBundle(ctx context.Context, root, bundle string, images Images, configHa
 			if err != nil {
 				return err
 			}
-			err = docker(ctx, uploads, io.Discard, "cp", "--archive", "-", app+":/uploads")
+			// No --archive: Docker 26 resolves the tar's uid:gid through the container's passwd
+			// database and rejects ids it cannot name. Original ownership is documented as excluded;
+			// files are written as the container's own user, which is the app user.
+			err = docker(ctx, uploads, io.Discard, "cp", "-", app+":/uploads")
 			uploads.Close()
 			if err != nil {
 				return err
