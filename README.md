@@ -17,7 +17,9 @@
 
 ## 目前可用程度
 
-截至 2026-11-05，已是**可用的本機工程版本**，適合在專用測試環境進行合成資料演練與受控試用。已驗證環境為 WSL2 Ubuntu 24.04／Linux amd64，另在兩個獨立 QEMU 客體（Ubuntu 24.04、Debian 13，冷映像快取）完成完整驗收（見 `docs/CLEAN_ENVIRONMENT.zh-TW.md`）；兩個模板已完成本機工程驗收，獨立使用者試用仍待回饋。
+截至 2026-12-05，已是**可用的本機工程版本**，適合在專用測試環境進行合成資料演練與受控試用。已驗證環境為 WSL2 Ubuntu 24.04／Linux amd64，另在兩個獨立 QEMU 客體（Ubuntu 24.04、Debian 13，冷映像快取）完成完整驗收（見 `docs/CLEAN_ENVIRONMENT.zh-TW.md`）；兩個模板已完成本機工程驗收，獨立使用者試用仍待回饋。
+
+2026-12-05 的後續驗收（皆在專用 QEMU 客體、合成資料）：Debian 13 客體上主機直接結束 QEMU 程序的 24 個情境全部通過且零殘留（[整個環境強制終止](docs/HOST_CRASH.zh-TW.md)）；連續 100 輪備份加完整還原中 99 輪通過，第 81 輪備份失敗、原因未確定（[穩定性](docs/STABILITY.zh-TW.md)）；與 `pg_restore`、manifest 雜湊、restic check 的檢查層次對照見[工具對照](docs/TOOL_COMPARISON.zh-TW.md)。
 
 | 功能 | 已驗證範圍 |
 |---|---|
@@ -28,7 +30,7 @@
 
 最近一次修正後驗收通過 **40 次完整還原、840 次瀏覽器流程**，另通過 20 輪 libc 根因回歸、26 個整合情境、4 個原生訊號故障情境、12 次崩潰回收與 2 次 retry；最後演練資源零殘留。瀏覽器啟動時的環境變數競爭已透過 glibc 2.41 基底修正，沒有加入自動重試掩蓋失敗。詳見[根因與重複驗證紀錄](docs/BROWSER_INCIDENT.zh-TW.md)。
 
-目前不支援任意 Docker Compose 專案或正式環境原地還原。其他發行版與 CPU 架構、實體斷電／檔案系統損毀及正式資料尚未驗收；獨立使用者驗證也尚未完成。合成測試成功不能推論正式環境可用性、大資料量效能或完整災難復原能力。
+目前不支援任意 Docker Compose 專案或正式環境原地還原。Ubuntu 與 Debian 以外的發行版、amd64 以外的 CPU 架構、實體斷電／檔案系統損毀（強制終止測試不涵蓋）、實體機及正式資料尚未驗收；獨立使用者驗證也尚未完成。合成測試成功不能推論正式環境可用性、大資料量效能或完整災難復原能力。
 
 第一次使用建議先跑下方文件模板，再依[獨立試用流程](docs/TRIAL_GUIDE.zh-TW.md)驗證操作與報告是否清楚。接入自己的專案前，需確認符合支援的模板與備份契約；完整範圍以[驗收紀錄](docs/M3_M6_ACCEPTANCE.zh-TW.md)為準。
 
@@ -180,6 +182,7 @@ SIGKILL 後 `bin/crl recover` 對帳回收；下一次執行也先回收舊 atte
 
 - [完整驗收與限制](docs/M3_M6_ACCEPTANCE.zh-TW.md)
 - [瀏覽器間歇性失敗根因與修正](docs/BROWSER_INCIDENT.zh-TW.md)
+- [乾淨環境](docs/CLEAN_ENVIRONMENT.zh-TW.md)／[整個環境強制終止](docs/HOST_CRASH.zh-TW.md)／[穩定性](docs/STABILITY.zh-TW.md)／[工具對照](docs/TOOL_COMPARISON.zh-TW.md)
 - [操作與安裝](docs/OPERATIONS.zh-TW.md)
 - [第二模板](examples/inventory-app/README.md)
 - [架構與決策](docs/adr/0004-durable-adapters.md)

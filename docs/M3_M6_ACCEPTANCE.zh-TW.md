@@ -99,3 +99,24 @@ python3 scripts/acceptance.py --output "$HOME/crl-acceptance-new"
 ## 2026-12-04：整個環境強制終止
 
 在 Debian 13 的 QEMU 客體執行 6 階段 × 2 模板 × 2 次共 24 個情境，主機直接結束 QEMU 程序後重啟並 recover，24 個全部通過，被中斷 attempt 皆為 inconclusive，結束時零殘留。這不是實體斷電，也不涵蓋檔案系統損毀；Ubuntu 客體因無關的 PID 1 崩潰改未測。細節與限制見[整個環境強制終止驗收](HOST_CRASH.zh-TW.md)。
+
+## 2026-12-05：穩定性與工具對照
+
+- 在 Debian 13 QEMU 客體連續 100 輪（文件、庫存各 50）備份加真實 Chromium 完整還原：99 輪通過，第 81 輪備份在 seeding 的 `docker exec` 失敗，原因未確定；每 10 輪檢查點共 11 次，零殘留。細節見[穩定性](STABILITY.zh-TW.md)。
+- 4 份備份（完整、缺附件、錯附件、空資料庫）× 4 種做法共 16 格實測：只有 `crl run` 偵測到三種故障，manifest 雜湊、`pg_restore` exit code 與 restic `check --read-data` 都通過。這是檢查層次的對照，不是產品評比。見[工具對照](TOOL_COMPARISON.zh-TW.md)。
+- 對應 commit：`f427a48`（穩定性）、`f9a8f6b`（工具對照）。證據保留在維護者本機（未發布）。
+
+## 2026-12-05：本輪驗收總結
+
+可引用的實測數字（僅限合成資料與專用 QEMU 客體）：
+
+> 在兩個 Linux 發行版（Ubuntu 24.04、Debian 13）的獨立虛擬機完成冷映像完整驗收；以 24 個「整個環境強制終止」情境驗證中斷回收（全部通過、零殘留）；連續 100 輪備份加完整還原 99 輪通過；在缺附件、錯附件、空資料庫三種故障上，只有本工具偵測到問題，`pg_restore`、manifest 雜湊與 restic check 均通過。
+
+不涵蓋：使用者回饋或採用情況、實體斷電與檔案系統損毀、實體機、其他 CPU 架構、正式資料、大資料量效能。Ubuntu 客體未做強制終止測試；100 輪與強制終止只在 Debian 客體執行；客體時鐘不可靠，耗時不作效能數字。
+
+### 使用者可決定的後續事項
+
+- 是否刪除 2026-11 建立的兩個新 WSL 發行版，以及 `C:\Andyms` 下的 QEMU 客體與映像（目前都保留，未刪除）。
+- 是否建立 GitHub release。
+- 是否開始招募試用者（流程見[獨立試用流程](TRIAL_GUIDE.zh-TW.md)）。
+- 是否調查第 81 輪失敗、Debian 的清理逾時，以及 Ubuntu 客體的 systemd panic（目前三者原因都未確定）。

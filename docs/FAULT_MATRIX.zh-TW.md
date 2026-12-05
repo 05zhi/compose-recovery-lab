@@ -24,15 +24,15 @@
 
 | 要求 | 驗證狀態 | 證據或待補範圍 |
 |---|---|---|
-| Linux amd64、Docker Engine、Compose v2 | 部分驗證 | 已記錄 Ubuntu 24.04 WSL2 的版本；待補 Debian 13 與冷映像結果。[環境紀錄](ENVIRONMENT.zh-TW.md) |
-| 在乾淨 Linux 測試環境重現 | 部分驗證 | 已在同一 WSL 主機用全新 HOME 驗證套件；待補新發行版冷映像，獨立 Linux VM 未驗證。[封裝與展示](M3_M6_ACCEPTANCE.zh-TW.md#封裝與展示) |
+| Linux amd64、Docker Engine、Compose v2 | 部分驗證 | 已記錄 Ubuntu 24.04 WSL2 的版本；2026-12-04 另在 Ubuntu 24.04 與 Debian 13 的獨立 QEMU 客體以冷映像完成完整驗收。[環境紀錄](ENVIRONMENT.zh-TW.md)、[乾淨環境](CLEAN_ENVIRONMENT.zh-TW.md) |
+| 在乾淨 Linux 測試環境重現 | 部分驗證 | 已在同一 WSL 主機用全新 HOME 驗證套件；已在兩個獨立 QEMU 客體驗證（見[乾淨環境](CLEAN_ENVIRONMENT.zh-TW.md)）。[封裝與展示](M3_M6_ACCEPTANCE.zh-TW.md#封裝與展示) |
 | 單一執行器與依序排程 | 已驗證 | M3 的帳號鎖與 attempt 歷史、M5 的依序排程。[驗收](M3_M6_ACCEPTANCE.zh-TW.md#可重現驗收) |
 | PostgreSQL 邏輯備份 | 已驗證 | M1、M6 固定 PostgreSQL 17 與 custom-format dump；跨 major 恢復不在支援範圍。 |
 | 附件目錄與受限服務拓樸 | 已驗證 | 文件與庫存模板、附件 tar、Docker inspect 驗證內部網路與服務限制。[隔離證據](M3_M6_ACCEPTANCE.zh-TW.md#故障與隔離證據) |
 | 本機備份包與離線 manifest 核對 | 已驗證 | M2 的 schema、來源映射、唯讀預檢與離線 plan；M1 的損壞備份拒絕。 |
 | CLI、JSON／HTML 報告與 SQLite 歷史 | 已驗證 | M5 查詢歷史與從 SQLite 再生 HTML，M1／M6 真實演練報告。 |
 | SQL、附件與關聯、HTTP、應用 E2E | 已驗證 | M4 檢查類型與界線，兩模板的 Chromium 實際登入、搜尋與下載。[修正驗收](BROWSER_INCIDENT.zh-TW.md#修正驗收) |
-| 取消、逾時、清理與中斷回收 | 已驗證 | M1 取消、清理重試；M3 六階段 runner 中斷；M4 檢查逾時。整個 WSL 與 Docker daemon 同時中斷另待驗收。 |
+| 取消、逾時、清理與中斷回收 | 已驗證 | M1 取消、清理重試；M3 六階段 runner 中斷；M4 檢查逾時。整個環境強制終止已在 Debian 13 QEMU 客體驗證 24 個情境（[紀錄](HOST_CRASH.zh-TW.md)，非實體斷電）。 |
 | 文件網站與第二個不同結構的模板 | 已驗證 | M6 雙模板，包含庫存彙總 CSV 與巢狀附件。[驗收](M3_M6_ACCEPTANCE.zh-TW.md#可重現驗收) |
 
 真人獨立重現仍待回饋。以上對照採用既有整合證據，未新增或重複執行矩陣測試。

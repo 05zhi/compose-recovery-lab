@@ -1,5 +1,5 @@
 ---
-status: in-progress  # draft | ready | in-progress | done | blocked
+status: done  # draft | ready | in-progress | done | blocked
 planner: claude
 executor: codex
 branch: main
@@ -208,3 +208,4 @@ M1–M5 已驗收，M6 的工程部分也已通過。`docs/M3_M6_ACCEPTANCE.zh-T
 - 未完成或未驗證：步驟 2–3 的完整驗收，步驟 4–7；未執行 WSL terminate 故障矩陣或工具對照。
 - 2026-12-05 步驟 5：Debian QEMU 客體 100 輪備份＋完整還原，99 輪通過、第 81 輪備份失敗（seeding 的 docker exec，原因未確定，不屬 browser incident），11 個檢查點零殘留。見 `docs/STABILITY.zh-TW.md`。步驟 6–7 尚未執行。
 - 2026-12-05 步驟 6：4 份備份 × 4 種做法共 16 格全部實測。只有 `crl run` 偵測到缺附件、錯附件、空資料庫；manifest、`pg_restore` exit code 與 restic check 對四份都通過（`pg_restore` 僅在額外數列數時看出空資料庫）。見 `docs/TOOL_COMPARISON.zh-TW.md`。步驟 7 尚未執行。
+- 2026-12-05 步驟 7：README、故障矩陣與驗收文件已更新；履歷句只用實測數字；後續決定交使用者。計畫完成（偏離：QEMU 客體取代 WSL；強制終止與 100 輪只在 Debian；Ubuntu 強制終止未測；第 81 輪失敗原因未確定）。
