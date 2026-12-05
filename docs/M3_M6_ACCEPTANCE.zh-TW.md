@@ -116,7 +116,7 @@ python3 scripts/acceptance.py --output "$HOME/crl-acceptance-new"
 
 ### 使用者可決定的後續事項
 
-- 是否刪除 2026-11 建立的兩個新 WSL 發行版，以及 `C:\Andyms` 下的 QEMU 客體與映像（目前都保留，未刪除）。
+- 是否刪除 2026-11 建立的兩個新 WSL 發行版，以及 `C:/Andy/vms` 下的 QEMU 客體與映像（目前都保留，未刪除）。
 - 是否建立 GitHub release。
 - 是否開始招募試用者（流程見[獨立試用流程](TRIAL_GUIDE.zh-TW.md)）。
 - 是否調查第 81 輪失敗、Debian 的清理逾時，以及 Ubuntu 客體的 systemd panic（目前三者原因都未確定）。
